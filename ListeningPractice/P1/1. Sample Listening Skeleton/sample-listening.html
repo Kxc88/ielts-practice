@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- 标题约定：生成器/导入扫描器从 <title> 提取题名，并去掉 "IELTS Listening Practice -" 前缀 -->
+<title>IELTS Listening Practice - Sample Listening Skeleton</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 0; }
+  .header { display: flex; align-items: center; gap: 16px; padding: 10px 20px; border-bottom: 1px solid #ddd; }
+  .header h1 { font-size: 18px; margin: 0; }
+  .shell { padding: 16px 20px 80px; }
+  .audio-player-wrapper { margin-bottom: 16px; }
+  .question { margin: 12px 0; }
+  .bottom-bar { position: fixed; left: 0; right: 0; bottom: 0; display: flex; gap: 12px; align-items: center; padding: 10px 20px; background: #fff; border-top: 1px solid #ddd; }
+  .q-nav-item { min-width: 28px; }
+</style>
+</head>
+<body>
+  <!-- 包装页适配约定：.header / h1 / #candidate-id / #timer / #settings-btn
+       （证据：js/listeningUnifiedWrapper.js ensureHeaderLayout） -->
+  <div class="header">
+    <h1>Sample Listening Skeleton</h1>
+    <div id="candidate-id"></div>
+    <span id="timer">00:00</span>
+    <div class="header-controls">
+      <button type="button" id="settings-btn">Settings</button>
+    </div>
+  </div>
+
+  <div class="shell">
+    <!-- 音频约定：普通 <audio> 即可，桥不干预音频；
+         .audio-player-wrapper / #sticky-header 只是包装页的样式钩子 -->
+    <div id="sticky-header">
+      <div class="audio-player-wrapper">
+        <audio controls preload="metadata" src="audio.wav"></audio>
+      </div>
+    </div>
+
+    <!-- 题目约定：输入控件用 name="q<题号>"（多题连号用 q11_12），
+         桥按 name / data-q 读取用户答案（证据：js/listeningRecordBridge.js getAnswerInputValue） -->
+    <h2>Questions 1-3</h2>
+    <p>Write NO MORE THAN TWO WORDS for each answer. (SKELETON PLACEHOLDER)</p>
+    <div class="question">
+      <label>1. Placeholder question one: <input type="text" name="q1" autocomplete="off"></label>
+    </div>
+    <div class="question">
+      <label>2. Placeholder question two: <input type="text" name="q2" autocomplete="off"></label>
+    </div>
+    <div class="question">
+      <label>3. Placeholder question three: <input type="text" name="q3" autocomplete="off"></label>
+    </div>
+  </div>
+
+  <!-- 底栏约定：#q-nav-container > .q-nav-item（题号导航）、#clear-btn、#finish-btn
+       （证据：js/listeningUnifiedWrapper.js ensureBottomActions / buildPartNavigation；
+         #finish-btn 的点击由桥自动挂钩触发成绩提取） -->
+  <div class="bottom-bar">
+    <div id="q-nav-container">
+      <button type="button" class="q-nav-item" data-qnum="1">1</button>
+      <button type="button" class="q-nav-item" data-qnum="2">2</button>
+      <button type="button" class="q-nav-item" data-qnum="3">3</button>
+    </div>
+    <button type="button" id="clear-btn">Reset</button>
+    <button type="button" id="finish-btn">Finish</button>
+  </div>
+
+  <!-- 答案约定（桥的判分数据源之一）：内联 CONFIG_DATA.answerKey。
+       分组：multiple / text / single / matching / map / flow / flowChart；
+       键为 q<题号>（连号 q11_12）；多可接受答案用 | 分隔（multiple 用 |,; 分隔）。
+       证据：js/listeningRecordBridge.js readInlineAnswerConfig / flattenAnswerKey / normalizeAcceptedAnswers -->
+  <script>
+    const CONFIG_DATA = {
+      answerKey: {
+        text: {
+          q1: "placeholder one",
+          q2: "placeholder two",
+          q3: "placeholder three"
+        }
+      },
+      questionList: [1, 2, 3]
+    };
+  </script>
+
+  <!-- 桥接脚本（静态契约，必须恰好一份、带 data 标记、位于 </body> 之前，
+       src 必须解析到仓库根 js/bundles/listening-record-bridge.bundle.js；
+       本页位于 ListeningPractice/P1/<目录>/，故为 ../../../。
+       证据：developer/tests/ci/run_static_suite.py _check_listening_static_bridge_coverage、
+             developer/tests/tools/listeningpractice/listening_bridge_contract.py） -->
+  <script src="../../../js/bundles/listening-record-bridge.bundle.js" data-listening-record-bridge="true"></script>
+</body>
+</html>
