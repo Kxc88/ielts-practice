@@ -192,5 +192,35 @@
     })();
   </script>
   <script src="../../../js/bundles/listening-record-bridge.bundle.js" data-listening-record-bridge="true"></script>
+
+<script>
+(function(){
+  var box=document.createElement('div');
+  box.id='bridge-debug';
+  box.style.cssText='position:fixed;top:0;right:0;z-index:99999;background:#111;color:#0f0;font:12px/1.5 monospace;padding:8px;max-width:48%;white-space:pre-wrap;';
+  function snap(label){
+    if(!box.parentNode && document.body) document.body.appendChild(box);
+    var t=typeof window.__listeningBridgeGetState;
+    var s=null, err='';
+    if(t==='function'){ try{ s=window.__listeningBridgeGetState(); }catch(e){ err=String(e); } }
+    var txt='['+label+'] getState='+t+' err='+err+' parser='+(typeof window.SafeObjectLiteralParser);
+    if(s){
+      txt+='\ninitialized='+s.initialized
+        +'\nexamId='+s.examId
+        +'\nsessionId='+s.sessionId
+        +'\ntoken='+(s.windowSessionToken?'YES':'NO')
+        +'\npending='+Object.keys(s.pendingCompletions||{}).length
+        +'\ncompleted='+Object.keys(s.completedCompletions||{}).length
+        +'\nparentWin='+(s.parentWindow?'set':'NULL')
+        +'\nparentOrigin='+s.parentOrigin
+        +'\nexpectedParentOrigin='+s.expectedParentOrigin;
+    }
+    box.textContent=txt;
+  }
+  window.__bridgeSnap=snap;
+  if(document.body) snap('load'); else document.addEventListener('DOMContentLoaded',function(){snap('load');});
+  setInterval(function(){ snap('tick'); }, 2500);
+})();
+</script>
 </body>
 </html>
