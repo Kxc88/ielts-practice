@@ -184,7 +184,37 @@
         if (Array.isArray(correct)) return correct.join(', ');
         return String(correct).split('|')[0];
       }
+      // Mirror slot-type answers (matching/flow/map) into .match-slot elements:
+      // the record bridge reads those slots, not plain text inputs.
+      var slotSyncs = [];
+      ['matching', 'flow', 'flowChart', 'map'].forEach(function (group) {
+        var entries = (CONFIG_DATA.answerKey || {})[group] || {};
+        Object.keys(entries).forEach(function (q) {
+          var input = document.querySelector('[name="' + q + '"]');
+          if (!input || input.type === 'radio' || input.type === 'checkbox') return;
+          var slot = document.createElement('span');
+          slot.className = 'match-slot';
+          slot.setAttribute('data-q', q.replace(/^q/i, ''));
+          slot.style.display = 'none';
+          var tag = document.createElement('span');
+          tag.className = 'tag';
+          tag.dataset.value = '';
+          slot.appendChild(tag);
+          input.parentNode.insertBefore(slot, input.nextSibling);
+          var sync = function () {
+            var v = String(input.value || '').trim().toUpperCase();
+            tag.dataset.value = v;
+            tag.textContent = v;
+          };
+          input.addEventListener('input', sync);
+          input.addEventListener('change', sync);
+          slotSyncs.push(sync);
+          sync();
+        });
+      });
+      function syncSlots() { slotSyncs.forEach(function (fn) { fn(); }); }
       document.getElementById('finish-btn').addEventListener('click', function () {
+        syncSlots();
         var flat = flatKey(CONFIG_DATA.answerKey || {});
         var qs = (CONFIG_DATA.questionList || []).slice().sort(function (a, b) { return a - b; });
         var rows = '', correctCount = 0;
